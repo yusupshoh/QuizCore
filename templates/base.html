@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Test Tizimi{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container navbar__inner">
+      <a href="{{ url_for('index') }}" class="navbar__brand">
+        <span class="brand-icon">📝</span> TestHub
+      </a>
+      <nav class="navbar__links">
+        <a href="{{ url_for('index') }}"       class="nav-link">Testlar</a>
+        <a href="{{ url_for('settings') }}"    class="nav-link">⚙️ Sozlamalar</a>
+        <a href="{{ url_for('create_test') }}" class="nav-link nav-link--accent">+ Yangi test</a>
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=True) %}
+    {% if messages %}
+      <div class="container flash-wrap">
+        {% for category, message in messages %}
+          <div class="flash flash--{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="container page-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2025 TestHub — Flask + JSON asosidagi test tizimi</p>
+    </div>
+  </footer>
+
+</body>
+</html>

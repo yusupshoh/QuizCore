@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ test.title }} — TestHub{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('index') }}" class="back-link">← Testlar ro'yxatiga qaytish</a>
+
+<div class="detail-header">
+  <div>
+    <span class="badge">{{ test.category }}</span>
+    <h1 class="detail-header__title">{{ test.title }}</h1>
+    {% if test.description %}
+      <p class="detail-header__desc">{{ test.description }}</p>
+    {% endif %}
+  </div>
+  <div class="detail-stats">
+    <div class="stat-box">
+      <span class="stat-box__val">{{ test.questions | length }}</span>
+      <span class="stat-box__lbl">Savol</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-box__val">{{ settings.time_limit }}</span>
+      <span class="stat-box__lbl">Daqiqa</span>
+    </div>
+  </div>
+</div>
+
+<div class="detail-actions">
+  <a href="{{ url_for('test_solve', test_id=test.id) }}" class="btn btn--primary btn--lg">
+    ▶ Testni Ishlash
+  </a>
+</div>
+
+<div class="questions-list">
+  {% for q in test.questions %}
+    <div class="q-card">
+      <p class="q-card__num">Savol {{ loop.index }}</p>
+      <p class="q-card__text">{{ q.question }}</p>
+
+      <ul class="q-options">
+        {% for option in q.options %}
+          <li class="q-option
+              {% if loop.index0 == q.correct_index %}q-option--correct{% endif %}">
+            <span class="q-option__letter">
+              {{ "ABCDEFGH"[loop.index0] }}
+            </span>
+            {{ option }}
+            {% if loop.index0 == q.correct_index %}
+              <span class="correct-badge">✔ To'g'ri</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if q.explanation %}
+        <div class="q-explanation">
+          💡 <strong>Izoh:</strong> {{ q.explanation }}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

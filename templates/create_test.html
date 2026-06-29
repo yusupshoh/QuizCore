@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Yangi Test Yaratish — TestHub{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <h1 class="page-hero__title">Yangi Test Yaratish</h1>
+  <p class="page-hero__sub">Formani to'ldirib, testni saqlang</p>
+</section>
+
+<form action="{{ url_for('create_test') }}" method="POST" class="test-form" id="testForm">
+
+  <fieldset class="form-section">
+    <legend class="form-section__title">📋 Umumiy Ma'lumotlar</legend>
+
+    <div class="form-group">
+      <label for="title">Test nomi <span class="required">*</span></label>
+      <input type="text" id="title" name="title"
+             placeholder="Masalan: Python Asoslari" required class="form-input"/>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Tavsif</label>
+      <textarea id="description" name="description" rows="3"
+                placeholder="Test haqida qisqacha ma'lumot..."
+                class="form-input"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="category">Kategoriya</label>
+      <select id="category" name="category" class="form-input">
+        <option value="Dasturlash">💻 Dasturlash</option>
+        <option value="Matematika">🔢 Matematika</option>
+        <option value="Fan">🔬 Fan</option>
+        <option value="Til">📖 Til</option>
+        <option value="Tarix">🏛 Tarix</option>
+        <option value="Umumiy">📚 Umumiy</option>
+      </select>
+    </div>
+    <!-- Vaqt chegarasi ⚙️ Sozlamalar sahifasidan olinadi -->
+  </fieldset>
+
+  <fieldset class="form-section">
+    <legend class="form-section__title">❓ Savollar</legend>
+    <div id="questions-container"></div>
+    <button type="button" onclick="addQuestion()" class="btn btn--outline btn--full">
+      + Savol qo'shish
+    </button>
+  </fieldset>
+
+  <div class="form-actions">
+    <a href="{{ url_for('index') }}" class="btn btn--ghost">Bekor qilish</a>
+    <button type="submit" class="btn btn--primary btn--lg">💾 Testni Saqlash</button>
+  </div>
+</form>
+
+<script>
+  const LABELS      = ["A","B","C","D","E","F","G","H"];
+  const MIN_OPTIONS = 2;
+  const MAX_OPTIONS = 6;
+  const DEF_OPTIONS = 4;
+
+  let questionCount = 0;
+  const optCounts = {};
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function renderOptions(qNum) {
+    const count = optCounts[qNum];
+    const box   = document.getElementById(`opts-box-${qNum}`);
+
+    const oldValues = Array.from(
+      box.querySelectorAll(".opt-text")
+    ).map(i => i.value);
+
+    const oldChecked = (() => {
+      const r = box.querySelector("input[type=radio]:checked");
+      return r ? parseInt(r.value) : 0;
+    })();
+
+    let html = "";
+    for (let i = 0; i < count; i++) {
+      const label     = LABELS[i] ?? (i + 1).toString();
+      const val       = esc(oldValues[i] ?? "");
+      const isChecked = i === Math.min(oldChecked, count - 1);
+      const canDel    = count > MIN_OPTIONS;
+
+      html += `
+      <div class="opt-row">
+        <label class="radio-wrap" title="To'g'ri javob">
+          <input type="radio"
+                 name="correct_${qNum}"
+                 value="${i}"
+                 ${isChecked ? "checked" : ""}/>
+          <span class="radio-pill ${isChecked ? "radio-pill--on" : ""}">${label}</span>
+        </label>
+        <input type="text"
+               name="option_${qNum}_${i}"
+               value="${val}"
+               placeholder="${label} variant..."
+               class="form-input opt-text"
+               required/>
+        <button type="button"
+                onclick="delOption(${qNum}, ${i})"
+                class="btn btn--ghost btn--sm opt-del"
+                title="Bu variantni o'chirish"
+                ${canDel ? "" : "disabled"}>✕</button>
+      </div>`;
+    }
+
+    box.innerHTML = html;
+
+    box.querySelectorAll("input[type=radio]").forEach(r => {
+      r.addEventListener("change", () => refreshPills(qNum));
+    });
+
+    document.getElementById(`opt-count-${qNum}`).value = count;
+
+    const badge = document.getElementById(`opt-badge-${qNum}`);
+    if (badge) badge.textContent = `${count} ta variant`;
+
+    const addBtn = document.getElementById(`opt-add-btn-${qNum}`);
+    if (addBtn) {
+      addBtn.disabled    = count >= MAX_OPTIONS;
+      addBtn.textContent = count >= MAX_OPTIONS
+        ? `✦ Maksimal ${MAX_OPTIONS} ta`
+        : "+ Variant qo'shish";
+    }
+  }
+
+  function refreshPills(qNum) {
+    const box = document.getElementById(`opts-box-${qNum}`);
+    box.querySelectorAll(".radio-pill").forEach((pill, i) => {
+      const radio = box.querySelectorAll("input[type=radio]")[i];
+      pill.classList.toggle("radio-pill--on", radio?.checked ?? false);
+    });
+  }
+
+  function addOption(qNum) {
+    if (optCounts[qNum] >= MAX_OPTIONS) return;
+    optCounts[qNum]++;
+    renderOptions(qNum);
+    const box    = document.getElementById(`opts-box-${qNum}`);
+    const inputs = box.querySelectorAll(".opt-text");
+    inputs[inputs.length - 1]?.focus();
+  }
+
+  function delOption(qNum, idx) {
+    if (optCounts[qNum] <= MIN_OPTIONS) return;
+
+    const box    = document.getElementById(`opts-box-${qNum}`);
+    const values = Array.from(box.querySelectorAll(".opt-text")).map(i => i.value);
+    const radios = Array.from(box.querySelectorAll("input[type=radio]"));
+    let checked  = radios.findIndex(r => r.checked);
+
+    values.splice(idx, 1);
+
+    if (checked === idx)    checked = 0;
+    else if (checked > idx) checked--;
+
+    optCounts[qNum]--;
+
+    const tempInputs = box.querySelectorAll(".opt-text");
+    values.forEach((v, i) => { if (tempInputs[i]) tempInputs[i].value = v; });
+
+    const tempRadios = box.querySelectorAll("input[type=radio]");
+    tempRadios.forEach((r, i) => { r.checked = (i === checked); });
+
+    renderOptions(qNum);
+  }
+
+  function delQuestion(qNum) {
+    if (document.querySelectorAll(".q-block").length <= 1) {
+      alert("Kamida 1 ta savol bo'lishi kerak!");
+      return;
+    }
+    document.getElementById(`qblock-${qNum}`)?.remove();
+    delete optCounts[qNum];
+  }
+
+  function addQuestion() {
+    questionCount++;
+    const qNum = questionCount;
+    optCounts[qNum] = DEF_OPTIONS;
+
+    const container = document.getElementById("questions-container");
+    const block     = document.createElement("div");
+    block.className = "q-block";
+    block.id        = `qblock-${qNum}`;
+
+    block.innerHTML = `
+      <div class="q-block__head">
+        <h3 class="q-block__num">Savol ${qNum}</h3>
+        <button type="button" onclick="delQuestion(${qNum})"
+                class="btn btn--danger btn--sm">✕ O'chirish</button>
+      </div>
+
+      <div class="form-group">
+        <label>Savol matni <span class="required">*</span></label>
+        <textarea name="question_${qNum}" rows="2"
+                  placeholder="Savol matnini kiriting..."
+                  class="form-input" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <div class="opts-header">
+          <div>
+            <label>Javob variantlari</label>
+            <small>— ✔ belgisi to'g'ri javobni belgilaydi</small>
+          </div>
+          <span class="opt-count-badge" id="opt-badge-${qNum}"></span>
+        </div>
+        <input type="hidden"
+               id="opt-count-${qNum}"
+               name="option_count_${qNum}"
+               value="${DEF_OPTIONS}"/>
+        <div class="opts-box" id="opts-box-${qNum}"></div>
+        <button type="button"
+                id="opt-add-btn-${qNum}"
+                onclick="addOption(${qNum})"
+                class="btn btn--outline btn--sm opt-add-btn">
+          + Variant qo'shish
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label>Izoh <small>(ixtiyoriy)</small></label>
+        <input type="text" name="explanation_${qNum}"
+               placeholder="To'g'ri javob nima uchun to'g'ri?"
+               class="form-input"/>
+      </div>`;
+
+    container.appendChild(block);
+    renderOptions(qNum);
+    block.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  addQuestion();
+</script>
+
+{% endblock %}

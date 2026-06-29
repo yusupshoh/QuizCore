@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Barcha Testlar — TestHub{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <h1 class="page-hero__title">Mavjud Testlar</h1>
+  <p class="page-hero__sub">
+    Jami <strong>{{ tests | length }}</strong> ta test &nbsp;·&nbsp;
+    <span class="global-time">⏱ Barcha testlar uchun: <strong>{{ settings.time_limit }} daqiqa</strong></span>
+  </p>
+</section>
+
+{% if tests %}
+  <div class="test-grid">
+    {% for test in tests %}
+      <article class="test-card">
+
+        <div class="test-card__header">
+          <span class="badge">{{ test.category }}</span>
+          <span class="test-card__time">⏱ {{ settings.time_limit }} daq</span>
+        </div>
+
+        <h2 class="test-card__title">{{ test.title }}</h2>
+        <p class="test-card__desc">
+          {{ test.description if test.description else "Tavsif kiritilmagan" }}
+        </p>
+
+        <div class="test-card__meta">
+          <span>📋 {{ test.questions | length }} ta savol</span>
+          <span>🗓 {{ test.created_at[:10] }}</span>
+        </div>
+
+        <div class="test-card__actions">
+          <a href="{{ url_for('test_detail', test_id=test.id) }}" class="btn btn--primary">
+            Ko'rish
+          </a>
+          <form action="{{ url_for('delete_test', test_id=test.id) }}"
+                method="POST"
+                onsubmit="return confirm('Bu testni o\'chirmoqchimisiz?')">
+            <button type="submit" class="btn btn--danger">O'chirish</button>
+          </form>
+        </div>
+
+      </article>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <p class="empty-state__icon">📭</p>
+    <h2>Hech qanday test topilmadi</h2>
+    <p>Birinchi testingizni yarating!</p>
+    <a href="{{ url_for('create_test') }}" class="btn btn--primary">+ Yangi test yaratish</a>
+  </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Natija — {{ test.title }} | TestHub{% endblock %}
+
+{% block content %}
+
+<div class="result-wrap">
+
+  <div class="result-hero">
+    {% set percent = (score / total * 100) | int %}
+    {% if percent >= 80 %}
+      <div class="result-emoji">🏆</div>
+      <h1 class="result-title result-title--great">Ajoyib natija!</h1>
+    {% elif percent >= 50 %}
+      <div class="result-emoji">👍</div>
+      <h1 class="result-title result-title--ok">Yaxshi urinish!</h1>
+    {% else %}
+      <div class="result-emoji">📚</div>
+      <h1 class="result-title result-title--low">Ko'proq mashq kerak</h1>
+    {% endif %}
+
+    <p class="result-test-name">{{ test.title }}</p>
+
+    <div class="result-score-box">
+      <span class="result-score-big">{{ score }}</span>
+      <span class="result-score-total">/ {{ total }}</span>
+    </div>
+    <div class="result-percent">{{ percent }}% to'g'ri</div>
+  </div>
+
+  <div class="questions-list">
+    {% for q in test.questions %}
+      {% set user_ans = user_answers[q.id | string] %}
+      <div class="q-card {% if user_ans == q.correct_index %}q-card--correct{% else %}q-card--wrong{% endif %}">
+        <p class="q-card__num">
+          Savol {{ loop.index }}
+          {% if user_ans == q.correct_index %}
+            <span class="result-tag result-tag--ok">✔ To'g'ri</span>
+          {% else %}
+            <span class="result-tag result-tag--err">✘ Noto'g'ri</span>
+          {% endif %}
+        </p>
+        <p class="q-card__text">{{ q.question }}</p>
+
+        <ul class="q-options">
+          {% for option in q.options %}
+            <li class="q-option
+              {% if loop.index0 == q.correct_index %}q-option--correct{% endif %}
+              {% if loop.index0 == user_ans and user_ans != q.correct_index %}q-option--wrong{% endif %}">
+              <span class="q-option__letter">{{ "ABCDEFGH"[loop.index0] }}</span>
+              {{ option }}
+              {% if loop.index0 == q.correct_index %}
+                <span class="correct-badge">✔ To'g'ri javob</span>
+              {% endif %}
+              {% if loop.index0 == user_ans and user_ans != q.correct_index %}
+                <span class="wrong-badge">✘ Sizning javobingiz</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+
+        {% if q.explanation %}
+          <div class="q-explanation">
+            💡 <strong>Izoh:</strong> {{ q.explanation }}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="result-actions">
+    <a href="{{ url_for('test_solve', test_id=test.id) }}" class="btn btn--outline btn--lg">🔄 Qayta ishlash</a>
+    <a href="{{ url_for('test_detail', test_id=test.id) }}" class="btn btn--ghost btn--lg">👁 Ko'rish rejimi</a>
+    <a href="{{ url_for('index') }}" class="btn btn--primary btn--lg">🏠 Bosh sahifa</a>
+  </div>
+
+</div>
+
+{% endblock %}

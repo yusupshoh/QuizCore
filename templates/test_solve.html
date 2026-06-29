@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ test.title }} — Ishlash | TestHub{% endblock %}
+
+{% block content %}
+
+<div class="solve-header">
+  <div>
+    <a href="{{ url_for('test_detail', test_id=test.id) }}" class="back-link">← Ko'rish rejimiga qaytish</a>
+    <h1 class="detail-header__title">{{ test.title }}</h1>
+    <span class="badge">{{ test.category }}</span>
+  </div>
+  <div class="timer-box" id="timerBox">
+    <span class="timer-icon">⏱</span>
+    <span class="timer-val" id="timerVal">{{ settings.time_limit }}:00</span>
+    <span class="timer-lbl">qoldi</span>
+  </div>
+</div>
+
+<form action="{{ url_for('test_result', test_id=test.id) }}" method="POST" id="solveForm">
+
+  <div class="questions-list">
+    {% for q in test.questions %}
+      <div class="q-card" id="qcard-{{ q.id }}">
+        <p class="q-card__num">Savol {{ loop.index }} / {{ test.questions | length }}</p>
+        <p class="q-card__text">{{ q.question }}</p>
+
+        <ul class="q-options">
+          {% for option in q.options %}
+            <li class="q-option q-option--selectable" data-qid="{{ q.id }}" data-idx="{{ loop.index0 }}">
+              <span class="q-option__letter">{{ "ABCDEFGH"[loop.index0] }}</span>
+              <label>
+                <input type="radio" name="answer_{{ q.id }}" value="{{ loop.index0 }}" style="display:none"/>
+                {{ option }}
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="solve-footer">
+    <span class="solve-progress" id="progressText">0 / {{ test.questions | length }} javob berildi</span>
+    <button type="submit" class="btn btn--primary btn--lg" id="submitBtn">
+      ✅ Testni Yakunlash
+    </button>
+  </div>
+
+</form>
+
+<script>
+  // ── TAYMER ──────────────────────────────────────────────
+  const totalSeconds = {{ settings.time_limit }} * 60;
+  let remaining = totalSeconds;
+  const timerVal = document.getElementById("timerVal");
+  const timerBox = document.getElementById("timerBox");
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60).toString().padStart(2, "0");
+    const sec = (s % 60).toString().padStart(2, "0");
+    return `${m}:${sec}`;
+  }
+
+  timerVal.textContent = formatTime(remaining);
+
+  const interval = setInterval(() => {
+    remaining--;
+    timerVal.textContent = formatTime(remaining);
+
+    if (remaining <= 60) {
+      timerBox.classList.add("timer-box--warning");
+    }
+    if (remaining <= 0) {
+      clearInterval(interval);
+      timerVal.textContent = "00:00";
+      document.getElementById("solveForm").submit();
+    }
+  }, 1000);
+
+  // ── VARIANT TANLASH ──────────────────────────────────────
+  let answered = 0;
+  const total = {{ test.questions | length }};
+  const progressText = document.getElementById("progressText");
+
+  document.querySelectorAll(".q-option--selectable").forEach(li => {
+    li.addEventListener("click", () => {
+      const qid = li.dataset.qid;
+      const idx = li.dataset.idx;
+
+      // Radio ni belgilaymiz
+      const radio = li.querySelector("input[type=radio]");
+      radio.checked = true;
+
+      // Shu savolning avvalgi tanlovini olib tashlaymiz
+      const prev = document.querySelectorAll(`.q-option--selectable[data-qid="${qid}"]`);
+      let wasAnswered = false;
+      prev.forEach(el => {
+        if (el.classList.contains("q-option--selected")) wasAnswered = true;
+        el.classList.remove("q-option--selected");
+      });
+
+      li.classList.add("q-option--selected");
+
+      if (!wasAnswered) {
+        answered++;
+        progressText.textContent = `${answered} / ${total} javob berildi`;
+      }
+    });
+  });
+</script>
+
+{% endblock %}

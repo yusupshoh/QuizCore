@@ -1,0 +1,23 @@
+{
+  "settings": {
+    "time_limit": 30
+  },
+  "tests": [
+    {
+      "id": 1,
+      "title": "Python Asoslari",
+      "description": "Python dasturlash tili bo'yicha boshlang'ich test",
+      "category": "Dasturlash",
+      "created_at": "2025-01-01T10:00:00",
+      "questions": [
+        {
+          "id": 1,
+          "question": "Python'da ro'yxat (list) yaratish uchun qaysi belgi ishlatiladi?",
+          "options": ["() - qavs", "[] - kvadrat qavs", "{} - jingalak qavs", "<> - burchak qavs"],
+          "correct_index": 1,
+          "explanation": "Python'da ro'yxatlar [] kvadrat qavslar yordamida yaratiladi."
+        }
+      ]
+    }
+  ]
+}

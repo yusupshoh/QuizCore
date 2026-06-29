@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Sozlamalar — TestHub{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <h1 class="page-hero__title">⚙️ Sozlamalar</h1>
+  <p class="page-hero__sub">Bu yerda o'zgartirilgan sozlamalar barcha testlarga qo'llaniladi</p>
+</section>
+
+<div class="settings-wrap">
+  <form action="{{ url_for('settings') }}" method="POST" class="settings-form">
+
+    <div class="settings-card">
+      <div class="settings-card__icon">⏱️</div>
+      <div class="settings-card__body">
+        <h2 class="settings-card__title">Jami vaqt chegarasi</h2>
+        <p class="settings-card__desc">
+          Talaba bitta testni yechish uchun berilgan umumiy vaqt (daqiqada).
+          Bu qiymat <strong>barcha testlarga</strong> bir xil qo'llaniladi.
+        </p>
+
+        <div class="settings-field">
+          <input type="number" name="time_limit"
+                 value="{{ settings.time_limit }}"
+                 min="1" max="300"
+                 class="form-input settings-input" required/>
+          <span class="settings-unit">daqiqa</span>
+        </div>
+
+        <div class="quick-btns">
+          <span class="quick-label">Tezkor:</span>
+          {% for minutes in [10, 15, 20, 30, 45, 60] %}
+            <button type="button"
+                    class="btn btn--ghost btn--sm quick-btn
+                           {% if settings.time_limit == minutes %}quick-btn--active{% endif %}"
+                    onclick="document.querySelector('[name=time_limit]').value={{ minutes }}">
+              {{ minutes }} daq
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('index') }}" class="btn btn--ghost">Bekor qilish</a>
+      <button type="submit" class="btn btn--primary btn--lg">💾 Saqlash</button>
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}
